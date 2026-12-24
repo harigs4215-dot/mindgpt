@@ -2,486 +2,290 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#050505">
-<title>MindGPT – AI Assistant</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindGPT 6.0</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
---bg:#050505;--panel:#111;--panel2:#191919;--border:#292929;
---text:#f5f5f5;--muted:#888;--accent:#b9a6ff;
-}
-body.light{
---bg:#f5f5f7;--panel:#fff;--panel2:#eeeef2;--border:#dddde4;
---text:#171717;--muted:#666;--accent:#7055dc;
-}
-body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
-button,input,textarea{font:inherit}
-button{cursor:pointer;color:inherit}
-.app{min-height:100vh;display:flex;flex-direction:column}
-.header{height:68px;padding:0 4%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);gap:10px}
-.logo{font-size:23px;font-weight:800;white-space:nowrap}
-.logo span{color:var(--accent)}
-.nav{display:flex;gap:5px;align-items:center}
-.nav button,.upgrade,.history-toggle{background:transparent;border:1px solid transparent;color:var(--muted);padding:9px 12px;border-radius:20px;font-size:12px}
-.nav button.active,.nav button:hover{background:var(--panel2);border-color:var(--border);color:var(--text)}
-.upgrade{border-color:var(--border);color:var(--text)}
-main{flex:1;display:flex;min-height:0}
-.page{display:none;flex:1;min-width:0;flex-direction:column}
-.page.active{display:flex}
-.home{width:100%;max-width:900px;margin:auto;padding:55px 20px;text-align:center}
-.eyebrow{font-size:11px;letter-spacing:5px;color:var(--muted);margin-bottom:30px}
-.home h1{font-size:clamp(32px,6vw,52px);font-weight:500;letter-spacing:-1.5px;line-height:1.2;margin-bottom:8px}
-.home h1 span{color:var(--accent)}
-.subtitle{color:var(--muted);font-size:14px;margin:15px 0 34px}
-.composer{max-width:720px;width:100%;margin:auto;background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:14px 16px 12px}
-.composer:focus-within{border-color:var(--accent)}
-.composer textarea{width:100%;min-height:55px;max-height:180px;resize:vertical;background:transparent;border:0;outline:0;color:var(--text);font-size:15px;line-height:1.6;padding:5px}
-.composer textarea::placeholder{color:var(--muted)}
-.composer-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
-.composer-label{font-size:11px;color:var(--muted)}
-.send{width:38px;height:38px;border:0;border-radius:50%;background:var(--text);color:var(--bg);font-size:21px;font-weight:bold}
-.send:disabled{opacity:.4}
-.suggestions{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;max-width:720px;margin:20px auto 0}
-.suggestion{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:left;min-height:78px;font-size:12px;line-height:1.5;color:var(--text)}
-.suggestion:hover{border-color:var(--accent)}
-.suggestion small{display:block;color:var(--muted);margin-top:6px}
-.chat-area{flex:1;width:100%;max-width:900px;margin:auto;padding:25px 20px;overflow-y:auto}
-.message{display:flex;gap:12px;margin:22px 0;align-items:flex-start}
-.avatar{width:34px;height:34px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:var(--accent);font-size:12px}
-.message-body{flex:1;min-width:0}
-.message-role{font-size:12px;color:var(--muted);margin:4px 0 8px}
-.message-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;font-size:15px}
-.message-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
-.action,.secondary{background:var(--panel2);border:1px solid var(--border);color:var(--muted);padding:7px 10px;border-radius:8px;font-size:11px}
-.action:hover,.secondary:hover{color:var(--text);border-color:var(--accent)}
-.chat-composer-wrap{padding:12px 15px 20px;width:100%;max-width:800px;margin:auto}
-.page-heading{text-align:center;padding:45px 20px 20px}
-.page-heading h2{font-size:29px;font-weight:500;margin-bottom:9px}
-.page-heading p{font-size:13px;color:var(--muted)}
-.list-area{width:100%;max-width:760px;margin:0 auto;padding:15px 18px 40px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:15px;margin:10px 0}
-.chat-card{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.chat-info{flex:1;min-width:140px}
-.chat-info strong{display:block;overflow-wrap:anywhere}
-.chat-info small{display:block;color:var(--muted);margin-top:5px}
-.card-actions{display:flex;gap:6px;flex-wrap:wrap}
-.primary{background:var(--accent);color:#111;border:0;padding:8px 12px;border-radius:8px;font-size:11px}
-.danger{color:#ff8585}
-.empty{text-align:center;color:var(--muted);padding:35px 10px}
-.setting-card h3{font-size:15px;margin-bottom:8px}
-.setting-card p{font-size:13px;color:var(--muted);line-height:1.6}
-.setting-card button{margin-top:12px}
-.search{width:100%;padding:12px;background:var(--panel);border:1px solid var(--border);border-radius:10px;color:var(--text);outline:0;margin:5px 0 12px}
-.footer{text-align:center;color:var(--muted);font-size:11px;padding:16px 10px 20px}
-.footer a{color:var(--muted);text-decoration:none;margin:0 8px}
-#historyPanel{position:fixed;z-index:20;top:68px;bottom:0;left:0;width:300px;max-width:85vw;background:var(--panel);border-right:1px solid var(--border);padding:17px;transform:translateX(-105%);transition:.2s;overflow-y:auto}
-#historyPanel.open{transform:translateX(0)}
-.history-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.history-head button{background:none;border:0;color:var(--muted);font-size:22px}
-.history-item{display:flex;gap:5px;align-items:center;padding:9px;border-radius:8px}
-.history-item:hover{background:var(--panel2)}
-.history-open{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;border:0;color:var(--text);font-size:12px}
-.history-menu{background:none;border:0;color:var(--muted);padding:5px}
-.history-new{width:100%;margin-bottom:12px}
+*{box-sizing:border-box}
+body{margin:0;background:#09090d;color:#f5f5f7;font-family:Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 16px;background:#7657ef;color:white;font-weight:600}
+button:disabled{opacity:.5}
+input{width:100%;padding:14px;margin:8px 0;background:#191921;border:1px solid #333341;border-radius:10px;color:white}
+.muted{color:#9999aa;font-size:13px}
+.hidden{display:none!important}
+#auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth-card{width:100%;max-width:400px;background:#14141c;border:1px solid #292936;border-radius:20px;padding:28px}
+.logo{font-size:27px;font-weight:800;margin-bottom:8px}
+.logo span{color:#987cff}
+.auth-card h2{margin-bottom:8px}
+.auth-card button{width:100%;margin-top:12px}
+#authMessage{color:#ff9b9b;min-height:20px;font-size:13px}
+#app{min-height:100vh;display:flex}
+.sidebar{width:240px;background:#111118;border-right:1px solid #292936;padding:20px;display:flex;flex-direction:column;gap:12px}
+.sidebar .logo{margin-bottom:20px}
+.sidebar button{width:100%;text-align:left;background:#20202a}
+.sidebar .logout{background:#39232a;margin-top:auto}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;min-height:100vh}
+.top{padding:18px 24px;border-bottom:1px solid #292936;display:flex;justify-content:space-between;align-items:center}
+.chat{width:100%;max-width:850px;margin:auto;flex:1;padding:25px 20px;display:flex;flex-direction:column;gap:18px}
+.welcome{text-align:center;margin:auto}
+.welcome h1{font-size:36px}
+.welcome p{color:#9999aa}
+.message{padding:15px 17px;border-radius:15px;max-width:90%;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:#29233e;align-self:flex-end}
+.ai{background:#191921;align-self:flex-start}
+.composer{width:100%;max-width:850px;margin:0 auto;padding:15px 20px 25px}
+.composer-inner{display:flex;gap:10px;background:#191921;padding:9px;border:1px solid #333341;border-radius:15px}
+.composer input{border:0;background:transparent;margin:0;min-width:0}
+.composer button{align-self:center}
+#status{color:#aaa;font-size:13px;margin-top:8px}
+#history{display:flex;flex-direction:column;gap:7px}
+.history-item{background:#20202a;color:white;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:650px){
-.header{height:62px;padding:0 10px}
-.logo{font-size:19px}
-.nav{gap:0}
-.nav button{font-size:10px;padding:8px 7px}
-.upgrade{font-size:10px;padding:8px}
-.home{padding:55px 14px}
-.home h1{letter-spacing:-1px}
-.subtitle{font-size:12px}
-.suggestions{grid-template-columns:repeat(2,1fr);gap:8px}
-.suggestion:last-child{grid-column:span 2}
-.chat-area{padding:18px 14px}
-.chat-composer-wrap{padding:10px 12px 15px}
-#historyPanel{top:62px}
-}
-@media(max-width:370px){
-.logo{font-size:17px}
-.nav button{padding:7px 5px;font-size:9px}
-.upgrade{padding:7px}
+#app{display:block}
+.sidebar{width:100%;padding:12px;flex-direction:row;align-items:center;flex-wrap:wrap}
+.sidebar .logo{margin:0 auto 0 0;font-size:22px}
+.sidebar button{width:auto;padding:10px}
+#history{display:none}
+.sidebar .logout{margin:0}
+.top{padding:14px}
+.welcome h1{font-size:29px}
 }
 </style>
 </head>
 <body>
-<div class="app">
 
-<header class="header">
- <div class="logo">Mind<span>GPT</span></div>
- <nav class="nav">
-  <button id="chatNav" class="active" onclick="showPage('chat')">Chat</button>
-  <button id="archiveNav" onclick="showPage('archive')">Archive</button>
-  <button id="settingsNav" onclick="showPage('settings')">Settings</button>
- </nav>
- <button class="upgrade" onclick="upgradeInfo()">✦ Upgrade</button>
-</header>
+<section id="auth">
+ <div class="auth-card">
+  <div class="logo">Mind<span>GPT</span></div>
+  <p class="muted">Your intelligent AI workspace</p>
+  <div id="signupFields">
+   <h2>Create your account</h2>
+   <input id="signupEmail" type="email" placeholder="Email address" autocomplete="email">
+   <input id="signupPassword" type="password" placeholder="Password (8–128 characters)" autocomplete="new-password">
+   <button id="signupBtn" onclick="signup()">Create Account</button>
+   <p class="muted">Already have an account? <a href="#" onclick="showLogin();return false" style="color:#a891ff">Login</a></p>
+  </div>
+  <div id="loginFields" class="hidden">
+   <h2>Welcome back</h2>
+   <input id="loginEmail" type="email" placeholder="Email address" autocomplete="email">
+   <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
+   <button id="loginBtn" onclick="login()">Login</button>
+   <p class="muted">New to MindGPT? <a href="#" onclick="showSignup();return false" style="color:#a891ff">Create account</a></p>
+  </div>
+  <p id="authMessage"></p>
+ </div>
+</section>
 
-<aside id="historyPanel">
- <div class="history-head"><b>Chat History</b><button onclick="toggleHistory(false)">×</button></div>
- <button class="secondary history-new" onclick="newChat()">＋ New Chat</button>
- <input class="search" id="historySearch" placeholder="Search conversations..." oninput="renderHistory()">
- <div id="historyList"></div>
-</aside>
-
-<main>
-<section class="page active" id="chatPage">
- <div class="home" id="welcome">
-  <div class="eyebrow">M I N D G P T</div>
-  <h1 id="greeting">Good evening!</h1>
-  <h1><span>I am ready to help you.</span></h1>
-  <p class="subtitle">Ask anything. Discover ideas. Make something amazing.</p>
-  <div class="composer">
-   <textarea id="prompt" rows="2" placeholder="Ask anything or write a message..." onkeydown="handleKey(event,'prompt')"></textarea>
-   <div class="composer-bottom">
-    <span class="composer-label">✦ MindGPT AI Assistant</span>
-    <button class="send" id="sendBtn" onclick="sendMessage('prompt')">↑</button>
+<section id="app" class="hidden">
+ <aside class="sidebar">
+  <div class="logo">Mind<span style="color:#987cff">GPT</span></div>
+  <button onclick="newChat()">＋ New Chat</button>
+  <button onclick="showHistory()">Chat History</button>
+  <div id="history"></div>
+  <button class="logout" onclick="logout()">Logout</button>
+ </aside>
+ <main class="main">
+  <header class="top">
+   <strong>MindGPT 6.0</strong>
+   <span id="account" class="muted"></span>
+  </header>
+  <div id="chat" class="chat">
+   <div class="welcome" id="welcome">
+    <h1>What can I help with?</h1>
+    <p>Your AI assistant is ready.</p>
    </div>
   </div>
-  <div class="suggestions">
-   <button class="suggestion" onclick="useSuggestion('Explain a difficult topic in simple words.')">Explain something difficult<small>✦ Learn</small></button>
-   <button class="suggestion" onclick="useSuggestion('Help me write a professional email.')">Write a professional email<small>✎ Writing</small></button>
-   <button class="suggestion" onclick="useSuggestion('Give me creative business ideas.')">Give me creative ideas<small>✧ Ideas</small></button>
-   <button class="suggestion" onclick="useSuggestion('Teach me a topic step by step.')">Learn step by step<small>◉ Study</small></button>
-   <button class="suggestion" onclick="useSuggestion('Create a simple project plan for me.')">Create a project plan<small>▦ Plan</small></button>
-  </div>
- </div>
- <div class="chat-area" id="chatArea" style="display:none"></div>
- <div class="chat-composer-wrap" id="chatComposer" style="display:none">
   <div class="composer">
-   <textarea id="chatPrompt" rows="2" placeholder="Message MindGPT..." onkeydown="handleKey(event,'chatPrompt')"></textarea>
-   <div class="composer-bottom">
-    <span class="composer-label">✦ MindGPT AI Assistant</span>
-    <button class="send" id="chatSendBtn" onclick="sendMessage('chatPrompt')">↑</button>
+   <div class="composer-inner">
+    <input id="prompt" placeholder="Message MindGPT..." autocomplete="off">
+    <button id="sendBtn" onclick="sendMessage()">Send</button>
    </div>
+   <div id="status">MindGPT can make mistakes. Verify important information.</div>
   </div>
- </div>
+ </main>
 </section>
-
-<section class="page" id="archivePage">
- <div class="page-heading"><h2>Archive</h2><p>Your archived conversations</p></div>
- <div class="list-area" id="archiveList"></div>
-</section>
-
-<section class="page" id="settingsPage">
- <div class="page-heading"><h2>Settings</h2><p>Manage your MindGPT experience</p></div>
- <div class="list-area">
-  <div class="card setting-card">
-   <h3>About MindGPT</h3><p>Version 5.0 · AI Assistant</p>
-  </div>
-  <div class="card setting-card">
-   <h3>Appearance</h3><p>Choose your preferred theme.</p>
-   <button class="secondary" onclick="toggleTheme()">Switch Dark / Light Theme</button>
-  </div>
-  <div class="card setting-card">
-   <h3>Chat History</h3><p>Your conversations are saved in this browser on this device.</p>
-   <button class="secondary" onclick="toggleHistory(true)">View history</button>
-   <button class="secondary" onclick="exportAllChats()">Export all chats</button>
-  </div>
-  <div class="card setting-card">
-   <h3>Clear History</h3><p>Permanently delete all conversations stored on this device.</p>
-   <button class="secondary danger" onclick="clearHistory()">Clear all chats</button>
-  </div>
-  <div class="card setting-card">
-   <h3>AI Backend</h3><p>Connected to your Cloudflare Workers AI endpoint.</p>
-  </div>
- </div>
-</section>
-</main>
-
-<footer class="footer">
- <div>© 2026 MindGPT. All rights reserved.</div>
- <div style="margin-top:8px"><a href="#" onclick="return false">AI Assistant</a><a href="#" onclick="return false">Terms</a><a href="#" onclick="return false">Privacy</a></div>
-</footer>
-</div>
 
 <script>
-const API="https://mindgpt-backend.harigs4215.workers.dev/api/generate";
-const KEY="mindgpt_chats_v2";
-const KEY3="mindgpt_chats_v3";
+const API = "https://mindgpt-backend.harigs4215.workers.dev";
+let chats = [];
+let activeChat = null;
+let busy = false;
 
-let chats=loadChats();
-let currentChatId=null;
-let busy=false;
+async function api(path, data, method="POST"){
+ const options = {
+  method,
+  credentials:"include",
+  headers:{"Content-Type":"application/json"}
+ };
+ if(data) options.body=JSON.stringify(data);
+ const response=await fetch(API+path,options);
+ let result;
+ try{result=await response.json()}
+ catch{throw new Error("Invalid server response")}
+ if(!response.ok) throw new Error(result.error || "Request failed");
+ return result;
+}
 
-function loadChats(){
+function showMessage(message){
+ document.getElementById("authMessage").textContent=message;
+}
+function showLogin(){
+ document.getElementById("signupFields").classList.add("hidden");
+ document.getElementById("loginFields").classList.remove("hidden");
+ showMessage("");
+}
+function showSignup(){
+ document.getElementById("loginFields").classList.add("hidden");
+ document.getElementById("signupFields").classList.remove("hidden");
+ showMessage("");
+}
+function enterApp(user){
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("account").textContent=user.email;
+ loadChats();
+}
+async function signup(){
+ const email=document.getElementById("signupEmail").value.trim();
+ const password=document.getElementById("signupPassword").value;
+ const button=document.getElementById("signupBtn");
+ button.disabled=true;
+ showMessage("Creating account...");
  try{
-  let raw=localStorage.getItem(KEY3)||localStorage.getItem(KEY)||"[]";
-  let data=JSON.parse(raw);
-  return Array.isArray(data)?data:[];
- }catch(e){return []}
+  const result=await api("/api/signup",{email,password});
+  enterApp(result.user);
+ }catch(e){showMessage(e.message)}
+ finally{button.disabled=false}
 }
-function saveChats(){
+async function login(){
+ const email=document.getElementById("loginEmail").value.trim();
+ const password=document.getElementById("loginPassword").value;
+ const button=document.getElementById("loginBtn");
+ button.disabled=true;
+ showMessage("Logging in...");
  try{
-  const data=JSON.stringify(chats);
-  localStorage.setItem(KEY,data);
-  localStorage.setItem(KEY3,data);
- }catch(e){alert("Unable to save history. Device storage may be full.")}
- renderHistory();
+  const result=await api("/api/login",{email,password});
+  enterApp(result.user);
+ }catch(e){showMessage(e.message)}
+ finally{button.disabled=false}
 }
-function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-function current(){return chats.find(c=>c.id===currentChatId)}
-function setGreeting(){
- let h=new Date().getHours();
- document.getElementById("greeting").textContent=h<12?"Good morning!":h<17?"Good afternoon!":"Good evening!";
-}
-function showPage(page){
- document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
- document.getElementById(page+"Page").classList.add("active");
- document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
- document.getElementById(page+"Nav").classList.add("active");
- toggleHistory(false);
- if(page==="archive")renderArchive();
-}
-function toggleHistory(force){
- let el=document.getElementById("historyPanel");
- if(typeof force==="boolean")el.classList.toggle("open",force);
- else el.classList.toggle("open");
-}
-function activateChat(){
- document.getElementById("welcome").style.display="none";
- document.getElementById("chatArea").style.display="block";
- document.getElementById("chatComposer").style.display="block";
-}
-function newChat(){
- currentChatId=null;
- document.getElementById("welcome").style.display="block";
- document.getElementById("chatArea").style.display="none";
- document.getElementById("chatArea").innerHTML="";
- document.getElementById("chatComposer").style.display="none";
- document.getElementById("prompt").value="";
- document.getElementById("chatPrompt").value="";
- showPage("chat");
- document.getElementById("prompt").focus();
-}
-function useSuggestion(text){
- document.getElementById("prompt").value=text;
- document.getElementById("prompt").focus();
-}
-function handleKey(e,id){
- if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage(id)}
-}
-function renderHistory(){
- const el=document.getElementById("historyList");
- const search=(document.getElementById("historySearch")?.value||"").toLowerCase();
- el.innerHTML="";
- const items=chats.filter(c=>!c.archived&&(c.title||"").toLowerCase().includes(search)).slice().reverse();
- if(!items.length){el.innerHTML='<div class="empty">No matching conversations.</div>';return}
- items.forEach(c=>{
-  const row=document.createElement("div");row.className="history-item";
-  const open=document.createElement("button");open.className="history-open";open.textContent=c.title||"New Chat";open.onclick=()=>openChat(c.id);
-  const menu=document.createElement("button");menu.className="history-menu";menu.textContent="⋯";menu.onclick=()=>chatMenu(c.id);
-  row.append(open,menu);el.append(row);
- });
-}
-function chatMenu(cid){
- const action=prompt("Enter: rename, archive, or delete");
- if(!action)return;
- const a=action.toLowerCase().trim();
- if(a==="rename")renameChat(cid);
- else if(a==="archive")archiveChat(cid);
- else if(a==="delete")deleteChat(cid);
- else alert("Enter rename, archive, or delete.");
-}
-function renameChat(cid){
- const c=chats.find(x=>x.id===cid);if(!c)return;
- const name=prompt("Enter new chat name:",c.title||"New Chat");
- if(name&&name.trim()){c.title=name.trim();saveChats()}
-}
-function deleteChat(cid){
- if(!confirm("Delete this conversation permanently?"))return;
- chats=chats.filter(c=>c.id!==cid);
- if(currentChatId===cid)newChat();
- saveChats();
-}
-function archiveChat(cid){
- const c=chats.find(x=>x.id===cid);if(!c)return;
- c.archived=true;
- if(currentChatId===cid)newChat();
- saveChats();renderArchive();
-}
-function renderArchive(){
- const el=document.getElementById("archiveList");el.innerHTML="";
- const items=chats.filter(c=>c.archived);
- if(!items.length){el.innerHTML='<div class="empty">No archived chats.</div>';return}
- items.forEach(c=>{
-  const card=document.createElement("div");card.className="card chat-card";
-  const info=document.createElement("div");info.className="chat-info";
-  const title=document.createElement("strong");title.textContent=c.title||"New Chat";
-  const date=document.createElement("small");date.textContent="Archived conversation";
-  info.append(title,date);
-  const actions=document.createElement("div");actions.className="card-actions";
-  const open=document.createElement("button");open.className="primary";open.textContent="Open";open.onclick=()=>openChat(c.id);
-  const restore=document.createElement("button");restore.className="secondary";restore.textContent="Restore";restore.onclick=()=>{c.archived=false;saveChats();renderArchive()};
-  const del=document.createElement("button");del.className="secondary danger";del.textContent="Delete";del.onclick=()=>deleteChat(c.id);
-  actions.append(open,restore,del);card.append(info,actions);el.append(card);
- });
-}
-function openChat(cid){
- const c=chats.find(x=>x.id===cid);if(!c)return;
- currentChatId=cid;activateChat();showPage("chat");renderMessages();
-}
-function renderMessages(){
- const area=document.getElementById("chatArea");area.innerHTML="";
- const c=current();if(!c)return;
- c.messages.forEach((m,i)=>addMessage(m.role,m.content,i));
- area.scrollTop=area.scrollHeight;
-}
-function addMessage(role,content,index){
- const area=document.getElementById("chatArea");
- const row=document.createElement("div");row.className="message";
- const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=role==="user"?"You":"✦";
- const body=document.createElement("div");body.className="message-body";
- const label=document.createElement("div");label.className="message-role";label.textContent=role==="user"?"You":"MindGPT";
- const txt=document.createElement("div");txt.className="message-text";txt.textContent=content;
- body.append(label,txt);
- if(role==="assistant"){
-  const actions=document.createElement("div");actions.className="message-actions";
-  const copy=document.createElement("button");copy.className="action";copy.textContent="Copy";copy.onclick=()=>copyText(content);
-  actions.append(copy);
-  const c=current();
-  if(c&&index===c.messages.length-1){
-   const regen=document.createElement("button");regen.className="action";regen.textContent="Regenerate";regen.onclick=regenerate;actions.append(regen);
-  }
-  body.append(actions);
- }
- row.append(avatar,body);area.append(row);area.scrollTop=area.scrollHeight;
- return row;
-}
-async function copyText(value){
- try{await navigator.clipboard.writeText(value);alert("Copied!")}
- catch(e){
-  const t=document.createElement("textarea");t.value=value;document.body.append(t);t.select();document.execCommand("copy");t.remove();alert("Copied!");
- }
-}
-function extractAnswer(data){
- if(typeof data==="string")return data.trim();
- if(!data)return "";
- if(typeof data.response==="string")return data.response.trim();
- if(typeof data.output_text==="string")return data.output_text.trim();
- if(data.result&&typeof data.result.response==="string")return data.result.response.trim();
- if(data.choices?.[0]?.message){
-  const c=data.choices[0].message.content;
-  if(typeof c==="string")return c.trim();
-  if(Array.isArray(c))return c.map(x=>x.text||"").join("").trim();
- }
- return "";
-}
-async function sendMessage(inputId){
- const input=document.getElementById(inputId);
- const text=input.value.trim();
- if(!text||busy)return;
- input.value="";
- await askAI(text);
-}
-async function askAI(text){
- if(busy)return;
- busy=true;
- document.getElementById("sendBtn").disabled=true;
- document.getElementById("chatSendBtn").disabled=true;
-
- let c=current();
- if(!c){
-  c={id:id(),title:text.length>35?text.slice(0,35)+"…":text,messages:[],archived:false};
-  chats.push(c);currentChatId=c.id;
- }
- c.archived=false;
- c.messages.push({role:"user",content:text});
- saveChats();activateChat();renderMessages();
-
- const loading=addMessage("assistant","MindGPT is thinking...");
- try{
-  const response=await fetch(API,{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({prompt:text,messages:c.messages})
-  });
-  let data;
-  try{data=await response.json()}catch(e){throw new Error("Invalid response from AI server.")}
-  if(!response.ok)throw new Error(data.error||data.message||"Server error "+response.status);
-  const answer=extractAnswer(data);
-  if(!answer)throw new Error("AI returned an empty response. Please try again.");
-  c.messages.push({role:"assistant",content:answer});
-  saveChats();renderMessages();
- }catch(e){
-  loading.querySelector(".message-text").textContent="Unable to get a response: "+e.message;
-  const actions=document.createElement("div");actions.className="message-actions";
-  const retry=document.createElement("button");retry.className="action";retry.textContent="Try again";retry.onclick=regenerate;
-  
-actions.append(retry);
-loading.querySelector(".message-body").append(actions);
-}finally{
- busy=false;
- document.getElementById("sendBtn").disabled=false;
- document.getElementById("chatSendBtn").disabled=false;
-}
-}
-
-async function regenerate(){
- if(busy)return;
- const c=current();
- if(!c)return;
-
- if(c.messages.at(-1)?.role==="assistant"){
-  c.messages.pop();
- }
-
- const lastUser=[...c.messages].reverse().find(m=>m.role==="user");
- if(!lastUser)return;
-
- const prompt=lastUser.content;
- saveChats();
- await askAI(prompt);
-}
-
-function clearHistory(){
- if(!confirm("Delete ALL conversations permanently?"))return;
+async function logout(){
+ try{await api("/api/logout",{})}
+ catch(e){alert(e.message)}
  chats=[];
- currentChatId=null;
- saveChats();
- renderArchive();
+ activeChat=null;
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("auth").classList.remove("hidden");
+ showLogin();
+}
+function loadChats(){
+ try{chats=JSON.parse(localStorage.getItem("mindgpt6_chats")||"[]")}
+ catch{chats=[]}
+ renderHistory();
  newChat();
 }
-
-function exportAllChats(){
- const blob=new Blob(
-  [JSON.stringify(chats,null,2)],
-  {type:"application/json"}
- );
- downloadBlob(blob,"mindgpt-chats.json");
+function saveChats(){
+ localStorage.setItem("mindgpt6_chats",JSON.stringify(chats));
+ renderHistory();
 }
-
-function exportCurrentChat(){
- const c=current();
- if(!c)return;
- const blob=new Blob(
-  [JSON.stringify(c,null,2)],
-  {type:"application/json"}
- );
- downloadBlob(blob,"mindgpt-conversation.json");
+function newChat(){
+ activeChat={
+  id:Date.now().toString(),
+  title:"New Chat",
+  messages:[]
+ };
+ chats.unshift(activeChat);
+ saveChats();
+ renderChat();
 }
-
-function downloadBlob(blob,name){
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download=name;
- a.click();
- URL.revokeObjectURL(url);
+function renderHistory(){
+ const box=document.getElementById("history");
+ box.innerHTML="";
+ chats.slice(0,20).forEach(c=>{
+  const b=document.createElement("button");
+  b.className="history-item";
+  b.textContent=c.title;
+  b.onclick=()=>{
+   activeChat=c;
+   renderChat();
+  };
+  box.appendChild(b);
+ });
 }
-
-function toggleTheme(){
- document.body.classList.toggle("light");
+function renderChat(){
+ const box=document.getElementById("chat");
+ box.innerHTML="";
+ if(!activeChat || !activeChat.messages.length){
+  const welcome=document.createElement("div");
+  welcome.className="welcome";
+  welcome.innerHTML="<h1>What can I help with?</h1><p>Your AI assistant is ready.</p>";
+  box.appendChild(welcome);
+  return;
+ }
+ activeChat.messages.forEach(m=>addMessage(m.content,m.role==="user"?"user":"ai"));
+ box.scrollTop=box.scrollHeight;
 }
-
-function upgradeInfo(){
- alert("MindGPT Upgrade options are coming soon.");
+function addMessage(text,role){
+ const box=document.getElementById("chat");
+ const div=document.createElement("div");
+ div.className="message "+role;
+ div.textContent=text;
+ box.appendChild(div);
+ box.scrollTop=box.scrollHeight;
 }
-
-setGreeting();
-renderHistory();
+async function sendMessage(){
+ if(busy)return;
+ const input=document.getElementById("prompt");
+ const prompt=input.value.trim();
+ if(!prompt)return;
+ if(!activeChat)newChat();
+ busy=true;
+ document.getElementById("sendBtn").disabled=true;
+ input.value="";
+ activeChat.messages.push({role:"user",content:prompt});
+ if(activeChat.messages.length===1)activeChat.title=prompt.slice(0,35);
+ addMessage(prompt,"user");
+ const loading=document.createElement("div");
+ loading.className="message ai";
+ loading.textContent="MindGPT is thinking...";
+ document.getElementById("chat").appendChild(loading);
+ document.getElementById("status").textContent="Generating response...";
+ saveChats();
+ try{
+  const result=await api("/api/generate",{
+   prompt,
+   messages:activeChat.messages
+  });
+  if(!result.response)throw new Error("AI returned an empty response");
+  loading.textContent=result.response;
+  activeChat.messages.push({role:"assistant",content:result.response});
+  document.getElementById("status").textContent="Ready";
+ }catch(e){
+  loading.textContent="Error: "+e.message;
+  document.getElementById("status").textContent="Please try again.";
+ }
+ saveChats();
+ busy=false;
+ document.getElementById("sendBtn").disabled=false;
+}
+function showHistory(){
+ renderHistory();
+ alert("Your recent conversations are listed in the sidebar.");
+}
+document.getElementById("prompt").addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendMessage();
+});
+async function checkSession(){
+ try{
+  const result=await api("/api/me",null,"GET");
+  enterApp(result.user);
+ }catch{
+  document.getElementById("auth").classList.remove("hidden");
+  document.getElementById("app").classList.add("hidden");
+ }
+}
+checkSession();
 </script>
 </body>
 </html>
